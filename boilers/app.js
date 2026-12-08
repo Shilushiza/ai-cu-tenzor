@@ -167,7 +167,7 @@ function drawStop() {
   $('cover').textContent = fmt(b.cover * 100) + '%';
   $('evPick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ev === e.unit)));
   const story = D.demo[e.unit], warn = story.lead == null ? null : 48 - story.lead;
-  $('stopStory').innerHTML = `<b>Почему остановился.</b> ${story.cause}. <b>Предупреждение:</b> ${story.lead == null ? 'не было' : 'за ' + story.lead + ' ч до останова'}. <b>Что это значит.</b> ${story.meaning} ${b.cover >= 0.98 ? 'Соседние котлы полностью восполнили потерю.' : 'Соседние котлы восполнили ' + fmt(b.cover * 100) + '% потери.'}`;
+  $('stopStory').innerHTML = `<b>Предупреждение:</b> ${story.lead == null ? 'не было' : 'за ' + story.lead + ' ч до останова'}. <b>Что это значит.</b> ${story.meaning} ${b.cover >= 0.98 ? 'Соседние котлы полностью восполнили потерю.' : 'Соседние котлы восполнили ' + fmt(b.cover * 100) + '% потери.'}`;
   chart('coChart', [{ y: story.co, c: '#1f4fb8' }, { y: story.co.map(() => story.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, warn);
   chart('stopChart', [{ y: e.curve.group, c: '#1f4fb8' }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [e.curve.group.length - 1, '+47 ч']], e.start - e.curve.first);
 }
