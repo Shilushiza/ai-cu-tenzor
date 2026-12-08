@@ -18,9 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="icon" href="assets/tenzor-logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="workstation/rounds.css">
   <link rel="stylesheet" href="company.css">
-  <script src="workstation/rounds.js" defer></script>
   <script src="company-menu.js" defer></script>
   <script src="line-example.js" defer></script>
   <script src="boilers/data.js" defer></script>
@@ -162,43 +160,13 @@
       </div>
     </section>
 
-    <section class="wrap section demo-section" id="example" aria-labelledby="case-title">
-      <div class="case-copy boilers-demo" style="margin-bottom:3rem">
+    <section class="wrap section demo-section" id="example" aria-label="Демо по котлам">
+      <div class="case-copy boilers-demo">
         <p class="section-label"><span class="label-mark" aria-hidden="true"></span>Демо по котлам</p>
         <h2>Котлы: прогноз и 3D-модель</h2>
         <p class="section-body">Прогноз выработки на сутки, остановы по часам и ваше решение до того, как станет известен факт.</p>
         <a class="button primary" href="boilers/index.html">Открыть демо по котлам <span class="arrow" aria-hidden="true"></span></a>
       </div>
-      <div class="case-section">
-        <div class="case-copy">
-          <p class="section-label"><span class="label-mark" aria-hidden="true"></span>Демо ранних предупреждений · учебные данные</p>
-          <h2 id="case-title">Какой агрегат проверить первым?</h2>
-          <p class="section-body">Перед обходом пришли два предупреждения. У Н‑11 вибрация вернулась к обычному уровню, у Н‑12 продолжает расти. Откройте обе карточки и решите, с какого насоса начать.</p>
-          <a class="button primary" href="prototype.html#rounds">Сравнить два насоса <span class="arrow" aria-hidden="true"></span></a>
-        </div>
-        <div class="chart-panel">
-          <div class="chart-title"><h3>Вибрация опоры</h3><span>06:00 – 10:00</span></div>
-          <div data-round-preview></div>
-          <noscript><p>В 10:00 у Н‑11 виброскорость вернулась к 2,4 мм/с, у Н‑12 выросла до 4,4 мм/с.</p></noscript>
-          <p class="chart-note">Обычный диапазон для этого режима — <strong>2,0–2,8&nbsp;мм/с.</strong> Последний замер Н‑12 — <strong>4,4&nbsp;мм/с.</strong> <a href="prototype.html#rounds/n12">Карточка Н‑12</a></p>
-        </div>
-      </div>
-      <details class="tech-demo" id="engineering-demo">
-        <summary>Подробный разбор одного предупреждения <span>Учебный пример ПН‑01</span></summary>
-        <div class="tech-layout">
-          <figure class="demo-model">
-            <img src="assets/pn01-bearing.webp" width="800" height="520" loading="lazy" decoding="async" alt="Разрез учебной модели ПН‑01 с выделенной подшипниковой опорой">
-            <figcaption><a href="prototype.html#pn01-bearing">Рассмотреть узел в 3D <span class="arrow" aria-hidden="true"></span></a></figcaption>
-          </figure>
-          <ol class="diagnostic-steps">
-            <li><h3>Что изменилось?</h3><p>За шесть суток виброскорость выросла с 2,2 до 4,4 мм/с, а температура опоры — с 62 до 74 °C. Подача и обороты почти не менялись.</p>
-              <a href="prototype.html#pn01-analysis">Разобрать пример ПН‑01</a></li>
-            <li><h3>Что проверить?</h3><p>Инженер повторяет замеры на той же опоре. Если рост подтвердится, диагност проверит смазку и охлаждение. Наблюдения можно приложить к заданию для ответственного.</p></li>
-            <li><h3>Когда сигнал дойдёт до выбранной границы?</h3><p>При двух наблюдавшихся темпах роста оценка до 5,5 мм/с составляет <strong>48–72 часа</strong>. Это время до заданного показания. Проверку начинают в текущую смену.</p>
-              <a href="prototype.html#pn01-forecast">Изменить границу и посмотреть расчёт</a></li>
-          </ol>
-        </div>
-      </details>
     </section>
 
     <section class="about section" id="about" aria-labelledby="about-title">

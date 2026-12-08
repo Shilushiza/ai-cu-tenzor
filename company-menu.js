@@ -1,6 +1,3 @@
-const preview = document.querySelector("[data-round-preview]");
-if (preview && window.RoundCase) preview.innerHTML = window.RoundCase.chart();
-
 const header = document.querySelector(".site-header");
 const menuButton = header.querySelector(".menu-toggle");
 const navigation = document.getElementById("site-nav");
