@@ -285,3 +285,18 @@ h3 { font-size: clamp(1.3rem, 1.7vw, 1.65rem); line-height: 1.2; letter-spacing:
 .boilers-facts dt { font-size: clamp(1.8rem, 2.8vw, 2.8rem); font-weight: 560; letter-spacing: -.05em; color: var(--blue); }
 .boilers-facts dd { margin-top: .5rem; color: var(--muted); line-height: 1.55; }
 @media (max-width: 760px) { .boilers-facts { grid-template-columns: 1fr; gap: 1.3rem; } }
+
+/* меню в одну строку */
+.site-nav a { white-space: nowrap; }
+@media (min-width: 701px) and (max-width: 1100px) {
+  .site-nav { gap: 1.1rem; }
+  .site-nav a { font-size: .86rem; }
+  .site-nav .nav-contact { margin-left: 0; }
+}
+@media (min-width: 701px) and (max-width: 860px) {
+  .header-inner { gap: .8rem; }
+  .header-inner .wordmark img { width: 104px; height: auto; }
+  .site-nav { gap: .7rem; }
+  .site-nav a { font-size: .78rem; }
+  .site-nav .nav-contact .arrow { display: none; }
+}
