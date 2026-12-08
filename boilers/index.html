@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тензор · Прототип для котлов</title>
+<link rel="icon" href="../assets/tenzor-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html#boilers" aria-label="Тензор: вернуться на сайт"><img src="../assets/tenzor-logo.svg" width="118" height="36" alt=""><span>Котлы · учебные данные</span></a>
+  <nav class="tabs" aria-label="Разделы">
+    <button data-tab="shift" aria-current="true">Смена</button>
+    <button data-tab="stops">Остановы</button>
+    <button data-tab="mine">Свои данные</button>
+    <button data-tab="money">Деньги</button>
+  </nav>
+</header>
+<div class="strip"><b>Учебные данные.</b> Все значения придуманы для демонстрации и не относятся ни к одному предприятию.</div>
+
+<main>
+<section id="shift">
+  <div class="head">
+    <div><h1>Сколько пара дадут котлы <span id="dayName"></span>?</h1><p class="sub">Прогноз до начала суток и ваше решение до того, как станет известен факт</p></div>
+    <label>Сутки <select id="day"></select></label>
+  </div>
+  <div class="layout">
+    <div class="scene">
+      <div class="scene-note"><span id="sceneWhen"></span><span class="key"><i></i> стоит</span><span class="key on"><i></i> работает</span></div>
+      <div id="scene3d" data-theme="light" role="img" aria-label="Десять котлов, схема расположения условная"></div>
+      <div id="tiles" class="tiles"></div>
+    </div>
+    <div class="side">
+      <div class="panel nums">
+        <div><small>Прогноз по составу, за сутки</small><b id="sumModel"></b><em>средняя ошибка на учебных данных 63 т/ч</em></div>
+        <div><small>Среднее за неделю, за сутки</small><b id="sumWeek"></b><em>средняя ошибка на учебных данных 45 т/ч</em></div>
+      </div>
+      <form class="panel" id="decide">
+        <h2><i>1</i> Ваше решение до факта</h2>
+        <label class="field">Задание на сутки, т пара <input id="plan" type="number" min="0" step="100" placeholder="если знаете"></label>
+        <p id="gap" class="muted"></p>
+        <fieldset>
+          <label><input type="radio" name="act" value="Оставить план"> Оставить план</label>
+          <label><input type="radio" name="act" value="Подготовить замещение"> Подготовить замещение</label>
+          <label><input type="radio" name="act" value="Проверить котёл"> Проверить котёл</label>
+          <label><input type="radio" name="act" value="Данных не хватает"> Данных не хватает</label>
+        </fieldset>
+        <label class="field">Почему <input id="why" type="text" maxlength="200" placeholder="что повлияло на решение"></label>
+        <button class="primary" id="save">Записать и открыть факт</button>
+        <p id="formMsg" class="muted" role="status"></p>
+      </form>
+      <div class="panel" id="result" hidden>
+        <h2><i>2</i> Что было на самом деле</h2>
+        <div class="nums"><div><small>Факт за сутки</small><b id="sumFact"></b></div><div><small>Промах прогноза по составу</small><b id="miss"></b></div><div><small>Промах среднего</small><b id="missWeek"></b></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>По часам, т/ч</h2>
+    <div class="legend"><span class="l-model">прогноз по составу</span><span class="l-week">среднее за неделю</span><span class="l-fact" id="factKey" hidden>факт</span></div>
+    <svg id="loadChart" class="chart"></svg>
+  </div>
+  <div class="panel">
+    <div class="row"><h2>Журнал решений</h2><button id="export">Скачать CSV</button><button id="wipe">Очистить</button></div>
+    <div class="scroll"><table><thead><tr><th>Сутки</th><th>Решение</th><th>Почему</th><th>Задание, т</th><th>Прогноз, т</th><th>Факт, т</th></tr></thead><tbody id="journal"></tbody></table></div>
+  </div>
+</section>
+
+<section id="stops" hidden>
+  <div class="head"><div><h1>Когда котлы стояли</h1><p class="sub">Периоды нулевой нагрузки за учебный месяц</p></div></div>
+  <div class="panel"><div id="gantt" class="scroll"></div></div>
+  <div class="panel" id="event">
+    <div class="row"><h2 id="evTitle"></h2><div id="evPick" class="seg"></div></div>
+    <div class="nums four">
+      <div><small>Этот котёл, за первые сутки</small><b id="own"></b></div>
+      <div><small>Остальные девять</small><b id="other"></b></div>
+      <div><small>Вся группа</small><b id="all"></b></div>
+      <div><small>Восполнили соседи</small><b id="cover"></b></div>
+    </div>
+    <h2>Вся группа, т/ч: двое суток до и двое после</h2>
+    <svg id="stopChart" class="chart"></svg>
+    <p class="muted">Сравниваются 24 часа до первого нулевого часа и 24 часа после. Все значения придуманы для демонстрации.</p>
+  </div>
+</section>
+
+<section id="mine" hidden>
+  <div class="head"><div><h1>Прогноз на ваших данных</h1><p class="sub">Семь суток на входе, 24 часа прогноза на выходе</p></div></div>
+  <div class="panel">
+    <p>Нужны семь полных суток по часам: <code>time;steam_t_h;active</code> (начало часа по Москве, пар в т/ч, число работающих котлов). Файл никуда не отправляется.</p>
+    <div class="row"><label class="filebtn">Выбрать CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="sample">Взять учебную неделю</button><button id="template">Скачать образец</button></div>
+    <p id="ownMsg" role="status" class="muted"></p>
+  </div>
+  <div class="panel" id="ownOut" hidden>
+    <div class="row"><h2 id="ownTitle"></h2><button id="ownCsv">Скачать 24 часа</button></div>
+    <div class="nums"><div><small>По составу, за сутки</small><b id="ownSum"></b></div><div><small>Среднее за неделю</small><b id="ownWeek"></b></div><div><small>Работающих котлов в расчёте</small><b id="ownCount"></b></div></div>
+    <svg id="ownChart" class="chart"></svg>
+  </div>
+</section>
+
+<section id="money" hidden>
+  <div class="head"><div><h1>Окупится ли на ваших цифрах?</h1><p class="sub">Считаем только по ставкам, которые вы введёте сами</p></div></div>
+  <div class="layout money">
+    <form class="panel" id="calc">
+      <label class="field">Объём замещаемого пара, т <input id="vol" type="number" min="0"></label>
+      <label class="field">На сколько дешевле заранее, ₽/т <input id="rate" type="number"></label>
+      <label class="field">Дополнительные расходы, ₽ <input id="extra" type="number" min="0"></label>
+      <label class="field">Цена пилота, ₽ <input id="fee" type="number" min="0"></label>
+      <div class="row"><button type="button" id="example">Подставить условный пример</button><button type="reset">Очистить</button></div>
+    </form>
+    <div class="panel big"><small>Эффект для площадки</small><b id="net">нет расчёта</b><p id="netText" class="muted">Заполните четыре поля своими ставками. Расчёт идёт только по вашим цифрам.</p></div>
+  </div>
+</section>
+
+</main>
+<footer>Учебный пример: искусственные почасовые значения для десяти условных котлов.</footer>
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
