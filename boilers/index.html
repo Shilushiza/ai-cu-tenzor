@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html#boilers" aria-label="Тензор: вернуться на сайт"><img src="../assets/tenzor-logo.svg" width="118" height="36" alt=""><span>Котлы · учебные данные</span></a>
+  <a class="brand" href="../index.html#boilers" aria-label="Тензор: вернуться на сайт"><img src="../assets/tenzor-logo.svg" width="118" height="36" alt=""><span>Котлы · демо</span></a>
   <nav class="tabs" aria-label="Разделы">
     <button data-tab="shift" aria-current="true">Смена</button>
     <button data-tab="stops">Остановы</button>
@@ -17,8 +17,6 @@
     <button data-tab="money">Деньги</button>
   </nav>
 </header>
-<div class="strip"><b>Учебные данные.</b> Все значения придуманы для демонстрации и не относятся ни к одному предприятию.</div>
-
 <main>
 <section id="shift">
   <div class="head">
@@ -33,8 +31,8 @@
     </div>
     <div class="side">
       <div class="panel nums">
-        <div><small>Прогноз по составу, за сутки</small><b id="sumModel"></b><em>средняя ошибка на учебных данных 63 т/ч</em></div>
-        <div><small>Среднее за неделю, за сутки</small><b id="sumWeek"></b><em>средняя ошибка на учебных данных 45 т/ч</em></div>
+        <div><small>Прогноз по составу, за сутки</small><b id="sumModel"></b><em>средняя ошибка в демо 63 т/ч</em></div>
+        <div><small>Среднее за неделю, за сутки</small><b id="sumWeek"></b><em>средняя ошибка в демо 45 т/ч</em></div>
       </div>
       <form class="panel" id="decide">
         <h2><i>1</i> Ваше решение до факта</h2>
@@ -88,7 +86,7 @@
   <div class="head"><div><h1>Прогноз на ваших данных</h1><p class="sub">Семь суток на входе, 24 часа прогноза на выходе</p></div></div>
   <div class="panel">
     <p>Нужны семь полных суток по часам: <code>time;steam_t_h;active</code> (начало часа по Москве, пар в т/ч, число работающих котлов). Файл никуда не отправляется.</p>
-    <div class="row"><label class="filebtn">Выбрать CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="sample">Взять учебную неделю</button><button id="template">Скачать образец</button></div>
+    <div class="row"><label class="filebtn">Выбрать CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="sample">Взять демо-неделю</button><button id="template">Скачать образец</button></div>
     <p id="ownMsg" role="status" class="muted"></p>
   </div>
   <div class="panel" id="ownOut" hidden>
@@ -113,7 +111,7 @@
 </section>
 
 </main>
-<footer>Учебный пример: искусственные почасовые значения для десяти условных котлов.</footer>
+<footer>Демонстрационные значения, не данные предприятия.</footer>
 <script src="data.js"></script>
 <script src="scene.js"></script>
 <script src="app.js"></script>
