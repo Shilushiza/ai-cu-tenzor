@@ -14,7 +14,7 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function chart(id, lines, ticks, marker, warn) {
+function chart(id, lines, ticks, marker, warn, zone) {
   const svg = $(id);
   const W = Math.max(320, svg.parentElement.clientWidth - 34), H = 240, L = 50, R = 14, T = 16, B = 28;
   const all = lines.flatMap(l => l.y);
@@ -23,6 +23,7 @@ function chart(id, lines, ticks, marker, warn) {
   const lo = Math.floor(Math.min(...all) / step) * step, hi = Math.max(lo + step, Math.ceil(Math.max(...all) / step) * step);
   const n = lines[0].y.length, X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (hi - v) / (hi - lo);
   let s = '';
+  if (zone != null && zone < hi) s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${Y(zone) - T}" fill="#e2582a" opacity="0.13"/><text x="${W - R - 4}" y="${Y(zone) - 5}" text-anchor="end" fill="#9a3412">красная зона</text>`;
   for (let v = lo; v <= hi; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e1e7ef"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
   ticks.forEach(([i, t]) => { s += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${t}</text>`; });
   if (marker != null) s += `<line x1="${X(marker)}" x2="${X(marker)}" y1="${T}" y2="${H - B}" stroke="#c2410c" stroke-dasharray="4 4"/><text x="${X(marker) + 5}" y="${T + 8}" fill="#c2410c">останов</text>`;
@@ -171,6 +172,12 @@ $('gantt').innerHTML = D.units.map(u => {
 }).join('') + '<div class="g-axis"><span>день 1</span><span>8</span><span>16</span><span>24</span><span>день 31</span></div>';
 $('evPick').innerHTML = stops.map(e => `<button type="button" data-ev="${e.unit}">${e.unit}</button>`).join('');
 const num = v => v.toLocaleString('ru-RU');
+const MEANING = {
+  'Температура уходящих газов': ['Тепло уходит в трубу вместо воды: поверхности нагрева, вероятно, загрязнены или повреждены.', 'Теплообмен идёт как обычно.'],
+  'Разница расходов воды и пара': ['Воды уходит больше, чем получается пара: часть теряется по дороге, вероятна течь.', 'Вода превращается в пар без заметных потерь.'],
+  'Вибрация дымососа': ['Вентилятор, вытягивающий дым, трясётся сильнее обычного: вероятен износ подшипника.', 'Дымосос работает ровно.'],
+  'Давление в барабане': ['Давление выше обычного: нужно проверить регулирование и предохранительные устройства.', 'Давление в обычных пределах.'],
+};
 function drawStop() {
   const e = current, b = e.balance;
   $('evTitle').textContent = `${e.unit}: нулевой расход ${e.right ? 'не менее ' : ''}${e.duration} ч`;
@@ -181,9 +188,22 @@ function drawStop() {
   $('evPick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ev === e.unit)));
   const story = D.demo[e.unit], warn = 48 - story.lead;
   $('stopStory').innerHTML = `<b>Что заметили.</b> ${story.name} выросла выше порога ${num(story.limit)} ${story.measure}. <b>Предупредили</b> за ${story.lead} ч до останова. <b>Вероятная неисправность:</b> ${story.diagnosis}. <b>Что сделать:</b> ${story.check}.`;
-  $('featTitle').textContent = `${story.name}, ${story.measure}`;
-  chart('featChart', [{ y: story.series, c: '#1f4fb8' }, { y: story.series.map(() => story.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, warn);
-  $('feats').innerHTML = story.table.map(([name, measure, normal, now, bad]) => `<tr${bad ? ' class="bad"' : ''}><td>${name}, ${measure}</td><td>${num(normal)}</td><td>${num(now)}</td><td>${bad ? 'выше порога' : 'в норме'}</td></tr>`).join('');
+  const cross = 48 - story.lead;
+  const red = story.features.filter(f => f.bad);
+  $('redZone').innerHTML = `<b>В красной зоне: ${red.map(f => f.name.toLowerCase()).join(', ')}.</b> Остальные признаки в норме.`;
+  $('featMenu').innerHTML = story.features.map((f, i) => `<button type="button" data-i="${i}" class="${f.bad ? 'warn' : ''}"><span>${f.name}</span><b>${num(f.series[cross])} ${f.measure}</b><small>${f.bad ? 'красная зона' : 'норма'}</small></button>`).join('');
+  const show = i => {
+    const f = story.features[i];
+    $('featMenu').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.i) === i)));
+    $('featTitle').textContent = `${f.name}, ${f.measure}`;
+    chart('featChart', [{ y: f.series, c: f.bad ? '#c2410c' : '#1f4fb8' }, { y: f.series.map(() => f.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, f.bad ? warn : null, f.limit);
+    $('featMeaning').innerHTML = f.bad
+      ? `<b>Что это значит.</b> ${MEANING[f.name][0]} Обычно ${num(f.normal)} ${f.measure}, порог ${num(f.limit)}, в момент тревоги ${num(f.series[cross])}. <b>Что сделать:</b> ${story.check}.`
+      : `<b>Что это значит.</b> ${MEANING[f.name][1]} Значение ниже порога ${num(f.limit)} ${f.measure}, тревогу вызвал не этот признак.`;
+  };
+  $('featMenu').querySelectorAll('button').forEach(x => { x.onclick = () => show(Number(x.dataset.i)); });
+  show(story.features.findIndex(f => f.bad));
+  $('feats').innerHTML = story.features.map(f => `<tr${f.bad ? ' class="bad"' : ''}><td>${f.name}, ${f.measure}</td><td>${num(f.normal)}</td><td>${num(f.series[cross])}</td><td>${f.bad ? 'красная зона' : 'норма'}</td></tr>`).join('');
   chart('stopChart', [{ y: e.curve.group, c: '#1f4fb8' }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [e.curve.group.length - 1, '+47 ч']], e.start - e.curve.first);
 }
 document.querySelectorAll('#gantt button[data-ev], #evPick button').forEach(b => {

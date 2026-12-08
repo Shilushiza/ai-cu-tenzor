@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тензор · Прототип для котлов</title>
 <link rel="icon" href="../assets/tenzor-logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -82,10 +82,14 @@
     <h2>Вся группа, т/ч: двое суток до и двое после</h2>
     <svg id="stopChart" class="chart"></svg>
     
+    <h2>Признаки котла: выберите, что посмотреть</h2>
+    <p id="redZone" class="red-zone"></p>
+    <div id="featMenu" class="feat-menu"></div>
     <h2 id="featTitle"></h2>
     <p class="muted">Демонстрационный пример: признаки и неисправности придуманы, чтобы показать, как работает предупреждение.</p>
     <div class="legend"><span class="l-model">показатель</span><span class="l-week">порог тревоги</span></div>
     <svg id="featChart" class="chart"></svg>
+    <div class="explain" id="featMeaning" aria-live="polite"></div>
     <h2>Все признаки в момент тревоги</h2>
     <div class="scroll"><table><thead><tr><th>Признак</th><th>Обычно</th><th>Сейчас</th><th>Состояние</th></tr></thead><tbody id="feats"></tbody></table></div>
     <p class="muted">Сравниваются 24 часа до первого нулевого часа и 24 часа после. Все значения придуманы для демонстрации.</p>
@@ -122,8 +126,8 @@
 
 </main>
 <footer>Демонстрационные значения, не данные предприятия.</footer>
-<script src="data.js"></script>
-<script src="scene.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=7"></script>
+<script src="scene.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
