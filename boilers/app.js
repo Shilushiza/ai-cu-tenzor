@@ -18,7 +18,8 @@ function chart(id, lines, ticks, marker, warn) {
   const svg = $(id);
   const W = Math.max(320, svg.parentElement.clientWidth - 34), H = 240, L = 50, R = 14, T = 16, B = 28;
   const all = lines.flatMap(l => l.y);
-  const step = (Math.max(...all) - Math.min(...all)) > 500 ? 200 : (Math.max(...all) - Math.min(...all)) > 200 ? 100 : 50;
+  const span = Math.max(...all) - Math.min(...all);
+  const step = span > 500 ? 200 : span > 200 ? 100 : span > 60 ? 50 : span > 25 ? 10 : span > 10 ? 5 : span > 4 ? 2 : 1;
   const lo = Math.floor(Math.min(...all) / step) * step, hi = Math.max(lo + step, Math.ceil(Math.max(...all) / step) * step);
   const n = lines[0].y.length, X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (hi - v) / (hi - lo);
   let s = '';
@@ -98,7 +99,18 @@ function drawShift() {
   drawJournal();
   explain();
 }
+function alarm() {
+  const d = day(), rec = store.get().some(r => r.day === d.day);
+  const issue = (d.day - 2) * 24;
+  const active = D.events.filter(e => D.demo[e.unit] && issue >= e.start - D.demo[e.unit].lead && issue < e.start);
+  $('alarm').hidden = !active.length;
+  $('alarm').innerHTML = active.map(e => {
+    const s = D.demo[e.unit];
+    return `<b>Предупреждение: ${e.unit}.</b> ${s.name} выше порога. Вероятно, ${s.diagnosis}. Останов возможен в ближайшие ${s.lead} ч. <b>Что сделать:</b> ${s.check}.${rec ? ` <i>Как было: ${e.unit} остановился через ${e.start - issue} ч.</i>` : ''}`;
+  }).join('<br>');
+}
 function explain() {
+  alarm();
   const d = day(), week = sum(D.benches.days[d.day].week_mean), model = sum(d.pred);
   const rec = store.get().find(r => r.day === d.day);
   const down = [...downAt((d.day - 2) * 24 - 1)];
@@ -158,6 +170,7 @@ $('gantt').innerHTML = D.units.map(u => {
   return `<div class="g-row"><b>${u}</b><div class="g-track">${bars}</div></div>`;
 }).join('') + '<div class="g-axis"><span>день 1</span><span>8</span><span>16</span><span>24</span><span>день 31</span></div>';
 $('evPick').innerHTML = stops.map(e => `<button type="button" data-ev="${e.unit}">${e.unit}</button>`).join('');
+const num = v => v.toLocaleString('ru-RU');
 function drawStop() {
   const e = current, b = e.balance;
   $('evTitle').textContent = `${e.unit}: нулевой расход ${e.right ? 'не менее ' : ''}${e.duration} ч`;
@@ -166,9 +179,11 @@ function drawStop() {
   $('all').textContent = signed(b.all) + ' т';
   $('cover').textContent = fmt(b.cover * 100) + '%';
   $('evPick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ev === e.unit)));
-  const story = D.demo[e.unit], warn = story.lead == null ? null : 48 - story.lead;
-  $('stopStory').innerHTML = `<b>Предупреждение:</b> ${story.lead == null ? 'не было' : 'за ' + story.lead + ' ч до останова'}. <b>Что это значит.</b> ${story.meaning} ${b.cover >= 0.98 ? 'Соседние котлы полностью восполнили потерю.' : 'Соседние котлы восполнили ' + fmt(b.cover * 100) + '% потери.'}`;
-  chart('coChart', [{ y: story.co, c: '#1f4fb8' }, { y: story.co.map(() => story.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, warn);
+  const story = D.demo[e.unit], warn = 48 - story.lead;
+  $('stopStory').innerHTML = `<b>Что заметили.</b> ${story.name} выросла выше порога ${num(story.limit)} ${story.measure}. <b>Предупредили</b> за ${story.lead} ч до останова. <b>Вероятная неисправность:</b> ${story.diagnosis}. <b>Что сделать:</b> ${story.check}.`;
+  $('featTitle').textContent = `${story.name}, ${story.measure}`;
+  chart('featChart', [{ y: story.series, c: '#1f4fb8' }, { y: story.series.map(() => story.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, warn);
+  $('feats').innerHTML = story.table.map(([name, measure, normal, now, bad]) => `<tr${bad ? ' class="bad"' : ''}><td>${name}, ${measure}</td><td>${num(normal)}</td><td>${num(now)}</td><td>${bad ? 'выше порога' : 'в норме'}</td></tr>`).join('');
   chart('stopChart', [{ y: e.curve.group, c: '#1f4fb8' }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [e.curve.group.length - 1, '+47 ч']], e.start - e.curve.first);
 }
 document.querySelectorAll('#gantt button[data-ev], #evPick button').forEach(b => {

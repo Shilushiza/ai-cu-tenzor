@@ -120,3 +120,6 @@ button,.field input,.head select,fieldset label{border-radius:.5rem}
 
 .explain{background:#edf4f7;border-left:4px solid var(--brand);padding:12px 16px;border-radius:.4rem;font-size:15px;line-height:1.6}
 .explain:empty{display:none}
+
+.alarm{background:#fdeee8;border-left:4px solid var(--danger);padding:12px 16px;border-radius:.4rem;font-size:15px;line-height:1.6}
+tr.bad td{background:#fdeee8;font-weight:700;color:#9a3412}
