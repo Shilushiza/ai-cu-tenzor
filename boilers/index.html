@@ -23,6 +23,7 @@
     <div><h1>Сколько пара дадут котлы <span id="dayName"></span>?</h1><p class="sub">Прогноз до начала суток и ваше решение до того, как станет известен факт</p></div>
     <label>Сутки <select id="day"></select></label>
   </div>
+  <div class="explain" id="explain" aria-live="polite"></div>
   <div class="layout">
     <div class="scene">
       <div class="scene-note"><span id="sceneWhen"></span><span class="key"><i></i> стоит</span><span class="key on"><i></i> работает</span></div>
@@ -70,6 +71,7 @@
   <div class="panel"><div id="gantt" class="scroll"></div></div>
   <div class="panel" id="event">
     <div class="row"><h2 id="evTitle"></h2><div id="evPick" class="seg"></div></div>
+    <div class="explain" id="stopStory"></div>
     <div class="nums four">
       <div><small>Этот котёл, за первые сутки</small><b id="own"></b></div>
       <div><small>Остальные девять</small><b id="other"></b></div>
@@ -78,6 +80,11 @@
     </div>
     <h2>Вся группа, т/ч: двое суток до и двое после</h2>
     <svg id="stopChart" class="chart"></svg>
+    
+    <h2>Выбросы СО: пример того, как будет выглядеть предупреждение</h2>
+    <p class="muted">Значения и причины придуманы, чтобы объяснить идею. Это не работающий прогноз поломок.</p>
+    <div class="legend"><span class="l-model">выбросы СО, г/с</span><span class="l-week">порог тревоги</span></div>
+    <svg id="coChart" class="chart"></svg>
     <p class="muted">Сравниваются 24 часа до первого нулевого часа и 24 часа после. Все значения придуманы для демонстрации.</p>
   </div>
 </section>

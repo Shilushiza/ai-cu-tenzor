@@ -14,7 +14,7 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function chart(id, lines, ticks, marker) {
+function chart(id, lines, ticks, marker, warn) {
   const svg = $(id);
   const W = Math.max(320, svg.parentElement.clientWidth - 34), H = 240, L = 50, R = 14, T = 16, B = 28;
   const all = lines.flatMap(l => l.y);
@@ -25,6 +25,7 @@ function chart(id, lines, ticks, marker) {
   for (let v = lo; v <= hi; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e1e7ef"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
   ticks.forEach(([i, t]) => { s += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${t}</text>`; });
   if (marker != null) s += `<line x1="${X(marker)}" x2="${X(marker)}" y1="${T}" y2="${H - B}" stroke="#c2410c" stroke-dasharray="4 4"/><text x="${X(marker) + 5}" y="${T + 8}" fill="#c2410c">останов</text>`;
+  if (warn != null) s += `<line x1="${X(warn)}" x2="${X(warn)}" y1="${T}" y2="${H - B}" stroke="#8a5a00" stroke-width="2"/><text x="${X(warn) - 5}" y="${T + 8}" text-anchor="end" fill="#8a5a00">тревога</text>`;
   lines.forEach(l => { s += `<path fill="none" stroke="${l.c}" stroke-width="2.5" ${l.dash ? 'stroke-dasharray="6 5"' : ''} d="${l.y.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')}"/>`; });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = `<g font-size="12" fill="#47566b">${s}</g>`;
@@ -95,6 +96,25 @@ function drawShift() {
   chartShift();
   gap();
   drawJournal();
+  explain();
+}
+function explain() {
+  const d = day(), week = sum(D.benches.days[d.day].week_mean), model = sum(d.pred);
+  const rec = store.get().find(r => r.day === d.day);
+  const down = [...downAt((d.day - 2) * 24 - 1)];
+  const diff = model - week, pct = Math.abs(diff) / week * 100;
+  const level = pct < 2 ? 'примерно столько же, сколько обычно' : `на ${fmt(pct)}% ${diff > 0 ? 'больше' : 'меньше'} обычного`;
+  const lines = [`<b>Что это значит.</b> Завтра котлы дадут около ${fmt(model)} т пара: ${level}.`,
+    down.length ? `Сейчас не работают: ${down.join(', ')}.` : 'Сейчас работают все десять котлов.'];
+  const plan = $('plan').valueAsNumber;
+  if (Number.isFinite(plan) && plan > 0) {
+    lines.push(model >= plan ? 'Задание прогнозом покрывается.' : `До задания не хватает около ${fmt(plan - model)} т: стоит подумать о замещении.`);
+  }
+  if (rec) {
+    const fact = sum(d.actual), miss = (fact - model) / model * 100;
+    lines.push(`<b>Что вышло.</b> Пара оказалось на ${fmt(Math.abs(miss), 1)}% ${miss > 0 ? 'больше' : 'меньше'} прогноза. ${Math.abs(miss) < 3 ? 'На такой прогноз можно было опереться.' : 'Промах заметный: одного прогноза для решения мало.'}`);
+  }
+  $('explain').innerHTML = lines.join(' ');
 }
 function chartShift() {
   const d = day(), lines = [{ y: D.benches.days[d.day].week_mean, c: '#8494ab', dash: true }, { y: d.pred, c: '#1f4fb8' }];
@@ -110,7 +130,7 @@ function drawJournal() {
   $('journal').innerHTML = rows.length ? rows.map(r => `<tr><td>День ${r.day}</td><td>${esc(r.act)}</td><td>${esc(r.why)}</td><td>${r.plan ? fmt(r.plan) : ''}</td><td>${fmt(r.model)}</td><td>${fmt(r.fact)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Пока пусто. Запишите первое решение.</td></tr>';
 }
 $('day').onchange = drawShift;
-$('plan').oninput = gap;
+$('plan').oninput = () => { gap(); explain(); };
 $('decide').onsubmit = e => {
   e.preventDefault();
   const act = document.querySelector('input[name=act]:checked');
@@ -146,6 +166,9 @@ function drawStop() {
   $('all').textContent = signed(b.all) + ' т';
   $('cover').textContent = fmt(b.cover * 100) + '%';
   $('evPick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ev === e.unit)));
+  const story = D.demo[e.unit], warn = story.lead == null ? null : 48 - story.lead;
+  $('stopStory').innerHTML = `<b>Почему остановился.</b> ${story.cause}. <b>Предупреждение:</b> ${story.lead == null ? 'не было' : 'за ' + story.lead + ' ч до останова'}. <b>Что это значит.</b> ${story.meaning} ${b.cover >= 0.98 ? 'Соседние котлы полностью восполнили потерю.' : 'Соседние котлы восполнили ' + fmt(b.cover * 100) + '% потери.'}`;
+  chart('coChart', [{ y: story.co, c: '#1f4fb8' }, { y: story.co.map(() => story.limit), c: '#8494ab', dash: true }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [95, '+47 ч']], 48, warn);
   chart('stopChart', [{ y: e.curve.group, c: '#1f4fb8' }], [[0, '−48 ч'], [24, '−24 ч'], [48, '0'], [72, '+24 ч'], [e.curve.group.length - 1, '+47 ч']], e.start - e.curve.first);
 }
 document.querySelectorAll('#gantt button[data-ev], #evPick button').forEach(b => {
